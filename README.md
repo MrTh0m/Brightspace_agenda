@@ -3,7 +3,7 @@
 Suivi des devoirs, live sessions et ateliers de groupe pour tout établissement utilisant **Brightspace by D2L**.
 Un seul fichier HTML + un backend PHP léger, hébergeable sur ton propre serveur ou en statique (mode invité uniquement).
 
-🔗 **[github.com/MrTh0m/Brightspace_agenda](https://github.com/MrTh0m/Brightspace_agenda)**
+🔗 **[github.com/nidobyte-fr/Brightspace_agenda](https://github.com/nidobyte-fr/Brightspace_agenda)**
 📄 **Licence MIT** — libre d'utilisation, modification et redistribution.
 
 ![Tableau de bord Brightspace Agenda](screenshots/dashboard.png)
