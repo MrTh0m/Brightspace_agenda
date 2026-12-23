@@ -2272,10 +2272,10 @@ const DeepLink = {
 };
 
 // ── Proxys CORS ─────────────────────────────────────────────────────
-// Ordre d'essai : proxy perso (réglage utilisateur) → proxys publics.
+// Ordre d'essai : proxy perso (réglage utilisateur) → proxy de la version en ligne → proxys publics.
 // proxy.php et le fetch direct sont gérés dans les appelants.
 // Sur un hébergement statique (GitHub Pages), proxy.php n'existe pas :
-// un proxy perso (ex. Cloudflare Worker, voir cors-worker.js) est la voie fiable.
+// le Worker Cloudflare de la version en ligne (cors-worker.js) est la voie fiable.
 const CUSTOM_PROXY_KEY = 'bsa_custom_proxy_v1';
 // Adresses officielles de la version statique (GitHub Pages, domaine personnalisé compris).
 const STATIC_HOSTS     = ['brightspace-agenda.nidobyte.fr', 'ba.nidobyte.fr'];
@@ -2289,10 +2289,15 @@ function buildCustomProxyUrl(tpl, u){
   const enc = encodeURIComponent(u);
   return tpl.includes('{url}') ? tpl.replace('{url}', enc) : tpl + (tpl.includes('?') ? '&' : '?') + 'url=' + enc;
 }
+// Proxy de la version en ligne : Worker Cloudflare (cors-worker.js) qui n'accepte
+// que les origines de l'app. Les URL de calendrier (jeton personnel) ne passent
+// ainsi par un service tiers qu'en dernier recours.
+const DEFAULT_PROXY = 'https://brightspace-cors.nidobyte.workers.dev/?url={url}';
 function getCorsProxies(){
   const list = [];
   const custom = getCustomProxy();
   if (/^https:\/\//i.test(custom)) list.push({ name:'Proxy perso', build:u => ({ url: buildCustomProxyUrl(custom, u), isJson:false }) });
+  if (IS_STATIC_HOST) list.push({ name:'Proxy Brightspace Agenda', build:u => ({ url: buildCustomProxyUrl(DEFAULT_PROXY, u), isJson:false }) });
   list.push(
     { name:'corsproxy.io',      build:u => ({ url:`https://corsproxy.io/?url=${encodeURIComponent(u)}`,               isJson:false }) },
     { name:'allorigins.win',    build:u => ({ url:`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,      isJson:true  }) },
@@ -4441,7 +4446,7 @@ async function loadCalendar() {
   // 3. Proxys (perso puis publics ; web uniquement, inutile en mode packagé)
   if (!txt && !IS_PACKAGED_APP) txt = await fetchIcsViaProxies(url);
   if (!txt) { showError(IS_STATIC_HOST
-    ? 'Impossible de charger le calendrier : les proxys publics sont indisponibles et proxy.php n\'existe pas sur GitHub Pages. Renseigne un proxy perso ci-dessous, ou colle le contenu du .ics.' + formatProxyReport()
+    ? 'Impossible de charger le calendrier : aucun proxy n\'a répondu et proxy.php n\'existe pas sur GitHub Pages. Renseigne un proxy perso ci-dessous, ou colle le contenu du .ics.' + formatProxyReport()
     : 'Impossible de charger le calendrier automatiquement. Vérifie que proxy.php est bien uploadé sur le serveur, ou colle le contenu du .ics ci-dessous.' + formatProxyReport()); return; }
   processICS(txt);
 }

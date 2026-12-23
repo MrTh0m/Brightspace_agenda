@@ -253,6 +253,15 @@ Section dans ⚙ Paramètres.
 - ⚠️ À déployer ensemble : `index.html`, `sw.js` et `api.php`. Un client resté en v42 (ex. APK non mis à jour) qui enregistre un rendu ou une note réécrit tout `state.json` et efface les types forcés
 - `SHELL_VER` : `emmgo-shell-v42` → `emmgo-shell-v43`
 
+### v45 · 23 décembre 2026 · Proxy CORS dédié pour la version en ligne
+
+- La version en ligne a désormais son propre proxy CORS : un Worker Cloudflare (`cors-worker.js`) à l'adresse `brightspace-cors.nidobyte.workers.dev`, essayé **avant les proxys publics** (corsproxy.io, allorigins.win, codetabs), qui restent en secours
+- Plus fiable que les proxys publics, et l'URL du calendrier, qui contient un jeton personnel, ne passe plus par un service tiers dans le cas normal
+- Le Worker ne relaie que `https://*.brightspace.com` et ne répond en CORS qu'aux origines de l'app
+- Ordre d'essai : proxy perso (s'il est renseigné) → proxy de la version en ligne → proxys publics
+- Uniquement sur la version en ligne : l'auto-hébergement garde `proxy.php`, l'APK fait ses requêtes en natif (CapacitorHttp)
+- `SHELL_VER` : `emmgo-shell-v44` → `emmgo-shell-v45`
+
 ### v44 · 23 décembre 2026 · Déménagement de la version en ligne
 
 - La version en ligne déménage de `mrth0m.github.io/Brightspace_agenda` vers **[brightspace-agenda.nidobyte.fr](https://brightspace-agenda.nidobyte.fr)** (alias court `ba.nidobyte.fr`)

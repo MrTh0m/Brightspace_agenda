@@ -1,6 +1,10 @@
 /**
  * cors-worker.js : proxy CORS perso pour Brightspace Agenda (Cloudflare Workers, offre gratuite)
  *
+ * Instance de la version en ligne : https://brightspace-cors.nidobyte.workers.dev
+ * (compte Cloudflare nidobyte, Worker « brightspace-cors »), utilisée par défaut
+ * par brightspace-agenda.nidobyte.fr. Ce fichier sert aussi de modèle pour un proxy perso.
+ *
  * Déploiement : dash.cloudflare.com → Workers & Pages → Create → coller ce fichier → Deploy.
  * Puis dans l'app, champ « Proxy perso » : https://NOM.TON-COMPTE.workers.dev/?url={url}
  *
