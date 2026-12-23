@@ -2277,7 +2277,9 @@ const DeepLink = {
 // Sur un hébergement statique (GitHub Pages), proxy.php n'existe pas :
 // un proxy perso (ex. Cloudflare Worker, voir cors-worker.js) est la voie fiable.
 const CUSTOM_PROXY_KEY = 'bsa_custom_proxy_v1';
-const IS_STATIC_HOST   = /\.github\.io$/i.test(location.hostname);
+// Adresses officielles de la version statique (GitHub Pages, domaine personnalisé compris).
+const STATIC_HOSTS     = ['brightspace-agenda.nidobyte.fr', 'ba.nidobyte.fr'];
+const IS_STATIC_HOST   = /\.github\.io$/i.test(location.hostname) || STATIC_HOSTS.includes(location.hostname.toLowerCase());
 function getCustomProxy(){ try { return (localStorage.getItem(CUSTOM_PROXY_KEY)||'').trim(); } catch(_) { return ''; } }
 function setCustomProxy(v){
   v = (v||'').trim();
@@ -6433,6 +6435,26 @@ window.addEventListener('appinstalled', () => {
 
 // Démarrer le SW au chargement
 PWA.init();
+
+// ── Déménagement de la version GitHub Pages (v44) ────────────────────
+// L'ancienne adresse mrth0m.github.io/Brightspace_agenda va disparaître :
+// les données du mode invité sont liées à l'adresse du site, il faut les
+// exporter ici puis les importer à la nouvelle adresse.
+const NEW_HOME = 'https://brightspace-agenda.nidobyte.fr/';
+if (location.hostname.toLowerCase() === 'mrth0m.github.io') {
+  document.addEventListener('DOMContentLoaded', () => {
+    const bar = document.createElement('div');
+    bar.id = 'move-banner';
+    bar.setAttribute('role', 'alert');
+    bar.style.cssText = 'position:sticky;top:0;z-index:9999;background:#fff4e5;color:#7a4b00;border-bottom:1px solid #f0c27a;padding:10px 14px;font-size:14px;line-height:1.4;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;text-align:center';
+    bar.innerHTML = '<span><strong>Brightspace Agenda déménage</strong> à <a href="' + NEW_HOME + '" style="color:inherit;font-weight:600">brightspace-agenda.nidobyte.fr</a>. '
+      + 'Cette adresse va disparaître : exportez vos données, puis importez-les à la nouvelle adresse (menu Sauvegarde &amp; restauration).</span>'
+      + '<button class="btn primary" type="button" id="move-export">Exporter mes données</button>'
+      + '<a class="btn" href="' + NEW_HOME + '" rel="noopener">Ouvrir la nouvelle adresse</a>';
+    document.body.prepend(bar);
+    document.getElementById('move-export').onclick = () => openBackupModal();
+  });
+}
 </script>
 
 </body>
