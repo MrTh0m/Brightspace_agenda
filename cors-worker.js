@@ -8,7 +8,11 @@
  * et seules les origines de ALLOWED_ORIGINS reçoivent les en-têtes CORS.
  */
 const ALLOWED_HOSTS   = ['brightspace.com'];
-const ALLOWED_ORIGINS = ['https://mrth0m.github.io']; // ajoute ton domaine NAS si besoin
+const ALLOWED_ORIGINS = [
+  'https://brightspace-agenda.nidobyte.fr',
+  'https://ba.nidobyte.fr',
+  'https://mrth0m.github.io', // ancienne adresse, le temps du déménagement
+]; // ajoute ton domaine NAS si besoin
 
 export default {
   async fetch(request) {

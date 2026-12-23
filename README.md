@@ -234,7 +234,7 @@ Section dans ⚙ Paramètres.
 - **Correctif** : sur la version GitHub Pages, le chargement du calendrier en mode Local échouait car les proxys publics tiers (corsproxy.io, allorigins, codetabs) ne répondent plus de façon fiable et `proxy.php` n'existe pas sur un hébergement statique
 - Nouveau champ **« Proxy perso (optionnel) »** sous la zone de collage du .ics : accepte une URL HTTPS avec `{url}` (ex. `https://mon-proxy.workers.dev/?url={url}`) ; sans `{url}`, le paramètre `?url=` est ajouté automatiquement
 - Ordre d'essai désormais : `proxy.php` (hébergement avec PHP) → requête directe → **proxy perso** → proxys publics en dernier recours
-- Nouveau fichier `cors-worker.js` : Worker Cloudflare prêt à déployer (offre gratuite), limité aux domaines `brightspace.com` et à l'origine `mrth0m.github.io`
+- Nouveau fichier `cors-worker.js` : Worker Cloudflare prêt à déployer (offre gratuite), limité aux domaines `brightspace.com` et à l'origine de la version en ligne
 - Message d'erreur adapté sur GitHub Pages, avec rappel de l'option « coller le .ics »
 - **Diagnostic des proxys** : en cas d'échec, l'erreur liste chaque proxy testé et son résultat (code HTTP, délai dépassé, bloqué par CORS) ; le détail est aussi dans la console du navigateur
 - Code des proxys factorisé (`fetchIcsViaProxies()`), partagé entre le calendrier Brightspace et l'ICS groupe privé
@@ -252,6 +252,14 @@ Section dans ⚙ Paramètres.
 - `api.php` : `devoir_types` ajouté aux maps normalisées de `set_state` (une map vide reste `{}` et non `[]`)
 - ⚠️ À déployer ensemble : `index.html`, `sw.js` et `api.php`. Un client resté en v42 (ex. APK non mis à jour) qui enregistre un rendu ou une note réécrit tout `state.json` et efface les types forcés
 - `SHELL_VER` : `emmgo-shell-v42` → `emmgo-shell-v43`
+
+### v44 · 23 décembre 2026 · Déménagement de la version en ligne
+
+- La version en ligne déménage de `mrth0m.github.io/Brightspace_agenda` vers **[brightspace-agenda.nidobyte.fr](https://brightspace-agenda.nidobyte.fr)** (alias court `ba.nidobyte.fr`)
+- Sur l'ancienne adresse, un bandeau invite à **exporter ses données** (Sauvegarde & restauration) puis à les importer à la nouvelle adresse : en mode invité, les données sont liées à l'adresse du site et ne suivent pas toutes seules
+- Les nouvelles adresses sont reconnues comme hébergement statique, comme `*.github.io` (pas de `proxy.php` ni d'`api.php`)
+- `cors-worker.js` : nouvelles origines autorisées ; l'ancienne reste acceptée le temps du déménagement. Redéployer le Worker
+- `SHELL_VER` : `emmgo-shell-v43` → `emmgo-shell-v44`
 
 ### API · 11 novembre 2026 · Statistiques `upcoming` par type de devoir (intégration HACS)
 
