@@ -253,6 +253,15 @@ Section dans ⚙ Paramètres.
 - ⚠️ À déployer ensemble : `index.html`, `sw.js` et `api.php`. Un client resté en v42 (ex. APK non mis à jour) qui enregistre un rendu ou une note réécrit tout `state.json` et efface les types forcés
 - `SHELL_VER` : `emmgo-shell-v42` → `emmgo-shell-v43`
 
+### v46 · 24 décembre 2026 · Lien de partage reconnu dans tous les champs
+
+- **Correctif** : un lien de partage complet (`https://…/index.html?share=TOKEN`) est reconnu quel que soit le champ où il est collé ; le serveur et le token sont répartis automatiquement
+- Le lien est accepté sans `https://`, et avec un sous-dossier
+- Application Android : au premier lancement, le lien de partage suffit, l'URL du serveur n'est plus exigée en plus
+- Connexion par mot de passe : une adresse de serveur terminée par `/index.html` est acceptée
+- **Correctif** : après un rechargement sans `?share=`, le mode lecture seule s'affiche correctement (il affichait « Invité »)
+- `SHELL_VER` : `emmgo-shell-v45` → `emmgo-shell-v46`
+
 ### v45 · 23 décembre 2026 · Proxy CORS dédié pour la version en ligne
 
 - La version en ligne a désormais son propre proxy CORS : un Worker Cloudflare (`cors-worker.js`) à l'adresse `brightspace-cors.nidobyte.workers.dev`, essayé **avant les proxys publics** (corsproxy.io, allorigins.win, codetabs), qui restent en secours

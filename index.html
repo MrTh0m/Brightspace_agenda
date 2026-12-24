@@ -784,8 +784,9 @@ textarea { height:auto;padding:10px 12px;resize:vertical;line-height:1.5; }
         <div id="onb-step-server" style="display:none">
           <button class="modal-close" onclick="Onboarding.back()" title="Retour"><i class="ti ti-arrow-left"></i></button>
           <h3><i class="ti ti-server-2"></i> Mode Serveur</h3>
-          <p class="msub">URL de l'instance Brightspace Agenda à laquelle te connecter.</p>
-          <input type="text" id="onb-server-url" placeholder="https://exemple.fr">
+          <p class="msub">URL de l'instance Brightspace Agenda à laquelle te connecter. Avec un lien de partage, colle-le en entier : le serveur et le token sont détectés automatiquement.</p>
+          <input type="text" id="onb-server-url" placeholder="https://exemple.fr ou lien de partage"
+            onpaste="setTimeout(()=>Onboarding.absorbLink())" onchange="Onboarding.absorbLink()">
           <div style="display:flex;gap:8px;margin:10px 0">
             <button class="btn" id="onb-tab-pwd" style="flex:1;height:34px;justify-content:center" onclick="Onboarding.switchTab('pwd')">
               <i class="ti ti-lock"></i> Mot de passe
@@ -797,6 +798,7 @@ textarea { height:auto;padding:10px 12px;resize:vertical;line-height:1.5; }
           <input type="password" id="onb-server-pwd" placeholder="Mot de passe"
             onkeydown="if(event.key==='Enter')Onboarding.confirmServer()">
           <input type="text" id="onb-server-share" placeholder="Lien ou token de partage" style="display:none"
+            onpaste="setTimeout(()=>Onboarding.absorbLink())" onchange="Onboarding.absorbLink()"
             onkeydown="if(event.key==='Enter')Onboarding.confirmServer()">
           <button class="btn primary" style="width:100%;height:38px;justify-content:center;margin-top:12px" onclick="Onboarding.confirmServer()">
             <i class="ti ti-login"></i> Se connecter
@@ -1256,6 +1258,7 @@ textarea { height:auto;padding:10px 12px;resize:vertical;line-height:1.5; }
       <input type="text" id="wc-share-token"
         placeholder="Colle le lien complet ou le token brut"
         style="width:100%;margin-bottom:8px"
+        onpaste="setTimeout(()=>splitShareLink('wc-share-server','wc-share-token'))" onchange="splitShareLink('wc-share-server','wc-share-token')"
         onkeydown="if(event.key==='Enter')wcApplyShare()">
       <p style="font-size:11px;color:var(--text3);margin-bottom:10px">
         Si tu colles un lien complet (https://…?share=TOKEN), le serveur est détecté automatiquement.
@@ -1266,6 +1269,7 @@ textarea { height:auto;padding:10px 12px;resize:vertical;line-height:1.5; }
       <input type="text" id="wc-share-server"
         placeholder="https://mon-serveur.exemple.fr"
         style="width:100%;margin-bottom:12px"
+        onpaste="setTimeout(()=>splitShareLink('wc-share-server','wc-share-token'))" onchange="splitShareLink('wc-share-server','wc-share-token')"
         onkeydown="if(event.key==='Enter')wcApplyShare()">
       <button class="btn primary" style="width:100%;height:38px;justify-content:center" onclick="wcApplyShare()">
         <i class="ti ti-eye"></i> Accéder en lecture seule
@@ -2411,26 +2415,10 @@ const Onboarding = {
     document.getElementById('onb-server-share').style.display = tab === 'share' ? '' : 'none';
   },
 
-  // Parse soit un lien complet "https://host/...?share=TOKEN", soit un
-  // token brut. Retourne { serverUrl, token } (serverUrl vide si non détecté).
-  // Appelé à la soumission du formulaire (onglet "Lien de partage") : si un
-  // lien complet est collé, l'URL serveur saisie manuellement est ignorée
-  // au profit de celle extraite du lien, qui est la source la plus fiable.
-  _parseShareInput(raw, fallbackServerUrl) {
-    raw = (raw || '').trim();
-    try {
-      const u = new URL(raw);
-      const token = u.searchParams.get('share') || '';
-      const serverUrl = `${u.protocol}//${u.host}`;
-      if (token) return { serverUrl, token };
-    } catch(_) { /* pas une URL valide : on traite raw comme un token brut */ }
-    return { serverUrl: fallbackServerUrl || '', token: raw };
-  },
-
-  _normalizeServerUrl(raw) {
-    let url = (raw || '').trim().replace(/\/+$/, '');
-    if (url && !/^https?:\/\//i.test(url)) url = `https://${url}`;
-    return url;
+  // Lien de partage collé dans l'un des champs : remplit serveur et token,
+  // puis bascule sur l'onglet « Lien de partage ».
+  absorbLink() {
+    if (splitShareLink('onb-server-url', 'onb-server-share')) this.switchTab('share');
   },
 
   async confirmLocal() {
@@ -2457,18 +2445,17 @@ const Onboarding = {
   },
 
   async confirmServer() {
-    const serverUrl = this._normalizeServerUrl(document.getElementById('onb-server-url').value);
+    this.absorbLink();
+    const serverUrl = normalizeServerUrl(document.getElementById('onb-server-url').value);
     const errEl = document.getElementById('onb-server-error');
     errEl.textContent = '';
     if (!serverUrl) { errEl.textContent = 'Renseigne l\'URL du serveur.'; return; }
 
     if (this._serverTab === 'share') {
-      const raw = document.getElementById('onb-server-share').value;
-      const { serverUrl: parsedUrl, token } = this._parseShareInput(raw, serverUrl);
-      const finalUrl = parsedUrl || serverUrl;
+      const { token } = parseShareInput(document.getElementById('onb-server-share').value);
       if (!token) { errEl.textContent = 'Renseigne un lien ou un token de partage.'; return; }
 
-      RemoteServer.kind = 'share'; RemoteServer.serverUrl = finalUrl;
+      RemoteServer.kind = 'share'; RemoteServer.serverUrl = serverUrl;
       RemoteServer.shareToken = token; RemoteServer.authToken = '';
       try {
         const sr = await apiFetch(`${RemoteServer.serverUrl}/api.php?action=get_state&share=${encodeURIComponent(token)}`,
@@ -2542,6 +2529,42 @@ function normalizeStateMap(v) {
   if (v && typeof v === 'object' && !Array.isArray(v)) return v;
   if (Array.isArray(v) && v.length === 0) return {};
   return {};
+}
+
+// ── Lien de partage : analyse commune (accueil web et premier lancement APK) ──
+// Accepte un lien complet (avec ou sans https://, index.html ou sous-dossier),
+// « share=TOKEN » ou un token brut. Retourne { serverUrl, token }.
+function normalizeServerUrl(raw) {
+  let url = (raw || '').trim();
+  if (!url) return '';
+  if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+  try {
+    const u = new URL(url);
+    // Garde un éventuel sous-dossier, retire la page (index.html), ?… et #…
+    return u.origin + u.pathname.replace(/\/[^\/]*\.(html?|php)$/i, '').replace(/\/+$/, '');
+  } catch(_) { return url.replace(/\/+$/, ''); }
+}
+function parseShareInput(raw) {
+  raw = (raw || '').trim();
+  const m = raw.match(/^(.*?)[?&]?\bshare=([^&#\s]*)/i);
+  if (!m) return { serverUrl: '', token: /[\/\s]/.test(raw) ? '' : raw };
+  let token = m[2];
+  try { token = decodeURIComponent(token); } catch(_) {}
+  return { serverUrl: normalizeServerUrl(m[1]), token };
+}
+// Répartit un lien de partage collé dans l'un des deux champs : l'adresse dans
+// le champ serveur, le token dans le champ partage. Retourne true si trouvé.
+function splitShareLink(serverId, tokenId) {
+  const srv = document.getElementById(serverId), tok = document.getElementById(tokenId);
+  for (const el of [tok, srv]) {
+    if (!/\bshare=/i.test(el.value)) continue;
+    const p = parseShareInput(el.value);
+    if (!p.token) continue;
+    if (p.serverUrl) srv.value = p.serverUrl;
+    tok.value = p.token;
+    return true;
+  }
+  return false;
 }
 
 const Auth = {
@@ -2736,7 +2759,7 @@ const Auth = {
           if (tf) tf.value = shareParam;
         }
         const shared = await Auth._loadPersistedShare();
-        if (!shared) Auth._updateUI(true); // showLoginBtn=true seulement si pas en mode share
+        Auth._updateUI(!shared); // bouton de connexion seulement si pas en mode share
       }
     } catch(_) {
       // api.php absent or unreachable → pure guest mode
@@ -3184,17 +3207,6 @@ const Auth = {
   },
 
   // ── Token de partage côté invité (web + APK local) ───────────────
-  // Parse un lien complet ou un token brut, retourne {serverUrl, token}.
-  _parseShareInput(raw) {
-    raw = (raw || '').trim();
-    try {
-      const u = new URL(raw);
-      const token = u.searchParams.get('share') || '';
-      if (token) return { serverUrl: `${u.protocol}//${u.host}`, token };
-    } catch(_) {}
-    return { serverUrl: '', token: raw };
-  },
-
   // Rouvre l'écran d'accueil pour changer de mode (bouton dans paramètres)
   switchMode() {
     document.getElementById('settings-panel').style.display = 'none';
@@ -4301,14 +4313,15 @@ function wcTab(name) {
 
 // Onglet Lecture seule → connexion via token de partage
 async function wcApplyShare() {
+  splitShareLink('wc-share-server', 'wc-share-token');
   const rawToken  = (document.getElementById('wc-share-token').value  || '').trim();
   const rawServer = (document.getElementById('wc-share-server').value || '').trim();
   const errEl     = document.getElementById('wc-share-error');
   errEl.textContent = '';
   if (!rawToken) { errEl.textContent = 'Renseigne un lien ou un token de partage.'; return; }
 
-  const { serverUrl: parsedServer, token } = Auth._parseShareInput(rawToken);
-  const serverUrl = parsedServer || (rawServer ? (rawServer.startsWith('http') ? rawServer : `https://${rawServer}`) : location.origin);
+  const { token } = parseShareInput(rawToken);
+  const serverUrl = normalizeServerUrl(rawServer) || location.origin;
   if (!token) { errEl.textContent = 'Token invalide.'; return; }
 
   try {
@@ -4351,7 +4364,7 @@ async function wcApplyConnected() {
   errEl.textContent = '';
   if (!pwd) { errEl.textContent = 'Renseigne le mot de passe.'; return; }
 
-  const serverUrl = rawServer ? (rawServer.startsWith('http') ? rawServer : `https://${rawServer}`) : location.origin;
+  const serverUrl = normalizeServerUrl(rawServer) || location.origin;
   const apiBase   = serverUrl === location.origin ? `${API_ORIGIN}/api.php` : `${serverUrl}/api.php`;
 
   try {
