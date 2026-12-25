@@ -366,6 +366,6 @@ Section dans ⚙ Paramètres.
 
 ## 📄 Licence
 
-MIT License — Copyright (c) 2025 MrTh0m
+MIT License — Copyright (c) 2025 Nidobyte
 
 Compatible avec tout établissement utilisant Brightspace by D2L.
