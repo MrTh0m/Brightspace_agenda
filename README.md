@@ -89,7 +89,7 @@ Pour signaler une faille : [SECURITY.md](SECURITY.md).
 
 Structures de données : [docs/donnees.md](docs/donnees.md).
 
-**Version** : un seul numéro, `VERSION` dans `sw.js`, au format `x.y.z`. L'incrémenter à chaque modification de l'app (le cache des navigateurs est alors renouvelé) et compléter `CHANGELOG.md`. L'add-on Home Assistant reprend le numéro de l'app qu'il embarque.
+**Version** : un seul numéro, `VERSION` dans `sw.js`, au format `x.y.z`. L'incrémenter à chaque modification de l'app (le cache des navigateurs est alors renouvelé) et compléter `CHANGELOG.md`. L'add-on Home Assistant reprend le numéro de l'app qu'il embarque. L'application Android a sa propre numérotation.
 
 ## 📄 Licence
 

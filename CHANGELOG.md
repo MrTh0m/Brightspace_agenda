@@ -1,42 +1,34 @@
 # Notes de version
 
-Depuis la 1.3.0, l'app suit une numérotation `x.y.z`, commune avec l'add-on Home Assistant. Avant, les versions étaient numérotées v1 à v46 : **la v46 est la 1.3.0**.
+Numérotation `x.y.z`, commune à l'app et à l'add-on Home Assistant. Les anciens numéros internes (v1 à v46) sont rappelés entre parenthèses.
 
-## 1.3.0 (v46) · 24 décembre 2026
+## 1.3.0 · 24 décembre 2026 (v44 à v46)
 
-- Un lien de partage complet est reconnu quel que soit le champ où il est collé, avec ou sans `https://`, y compris avec un sous-dossier
+- Un lien de partage complet est reconnu quel que soit le champ où il est collé, avec ou sans `https://`
 - Android : au premier lancement, le lien de partage suffit
 - Connexion par mot de passe : une adresse terminée par `/index.html` est acceptée
+- Version en ligne : nouvelle adresse, [brightspace-agenda.nidobyte.fr](https://brightspace-agenda.nidobyte.fr), et proxy dédié essayé avant les proxys publics
 - Correctif : le mode Lecture seule ne s'affiche plus comme « Invité » après un rechargement
 
-## v45 · 23 décembre 2026
+## 1.2.1 · 11 novembre 2026
 
-- Version en ligne : proxy dédié (`cors-worker.js`), essayé avant les proxys publics. L'URL du calendrier ne passe plus par un service tiers dans le cas normal
+- API `upcoming` : nouvelle statistique `devoirs`, `days_until` en jours calendaires, `urgents` sans les devoirs rendus
 
-## v44 · 23 décembre 2026
+## 1.2.0 · 11 novembre 2026 (v42 et v43)
 
-- La version en ligne déménage vers [brightspace-agenda.nidobyte.fr](https://brightspace-agenda.nidobyte.fr). Sur l'ancienne adresse, un bandeau invite à exporter ses données pour les importer sur la nouvelle
-
-## API · 11 novembre 2026
-
-- `upcoming` : `individuels` et `collectifs` comptent les devoirs restants de chaque type ; nouveaux champs `devoirs` et `devoir_type`
-- `urgents` ne compte plus les devoirs rendus, `days_until` est en jours calendaires
-
-## v43 · 11 novembre 2026
-
-- Type de devoir (individuel ou collectif) modifiable d'un clic sur la pastille
+- Type de devoir, individuel ou collectif, modifiable d'un clic sur la pastille
 - Listes centrées sur aujourd'hui, avec un bouton « Afficher 5 précédents »
-- ⚠️ Un client resté en v42 ou antérieur qui enregistre un rendu ou une note efface les types modifiés : mettre à jour tous les appareils
+- Mode Local : proxy perso et diagnostic des proxys
+- API `upcoming` : devoirs restants par type et champ `devoir_type`
+- ⚠️ Un appareil resté sur une version antérieure efface les types modifiés quand il enregistre un rendu ou une note : mettre à jour tous les appareils
 
-## v42 · 14 octobre 2026
+## 1.1.0 · 25 juillet 2026 (v38 à v41)
 
-- Champ « Proxy perso » et diagnostic des proxys en mode Local
+- Une session ou un atelier du jour n'est « passé » qu'une fois terminé
+- Matières archivées retirées du choix de matière dans les ateliers
+- Détection des salles virtuelles et exemples d'adresses valables pour tout établissement
+- Correctif : en mode Connecté, une nouvelle URL de calendrier est bien enregistrée
 
-## v33 à v35 · 11 juillet 2026
+## 1.0.0 · 12 juillet 2026 (jusqu'à v37)
 
-- Widgets Android : code matière, intervenant, lien de réunion et statut « en cours »
-
-## v29 à v32 · 10 juillet 2026
-
-- Archivage des matières terminées et tableau « Moyennes par matière »
-- Correctifs : moyenne combinée et numéro de semaine ISO
+- Première version publiée
