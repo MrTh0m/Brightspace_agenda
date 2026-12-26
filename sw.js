@@ -6,7 +6,10 @@
  *   - API (api.php, proxy.php) : réseau d'abord, cache en secours
  */
 
-const SHELL_VER = 'emmgo-shell-v46';
+// Version de l'app, reprise par l'add-on Home Assistant et par nidobyte.fr.
+// À incrémenter à chaque modification de l'app : le cache est renouvelé.
+const VERSION   = '1.3.0';
+const SHELL_VER = 'emmgo-shell-v' + VERSION;
 const DATA_VER  = 'emmgo-data-v4';
 const ALL_CACHES = [SHELL_VER, DATA_VER];
 
